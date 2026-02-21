@@ -92,14 +92,14 @@ function GroupResourceManager:OnPlayerResourceChanged(powerValue, powerMax)
 
     local data = {}
     local shouldSend = false
-    if not cachedPercentage or math.abs(cachedPercentage - percentage) >= self.config.sendChangeThreshold then
+    if not cachedPercentage or (percentage == 1 and cachedPercentage ~= 1) or math.abs(cachedPercentage - percentage) >= self.config.sendChangeThreshold then
         data.percentage = percentage
         shouldSend = true
     end
 
     if self.config.sendMaximum then
         local diff = cachedMaximum and math.abs(cachedMaximum - powerMax) or 1000
-        if not cachedMaximum or (diff >= 100 and diff / cachedMaximum >= self.config.sendChangeThreshold) then
+        if not cachedMaximum or shouldSend or (diff >= 100 and diff / cachedMaximum >= self.config.sendChangeThreshold) then
             data.percentage = percentage
             data.maximum = powerMax
             shouldSend = true
